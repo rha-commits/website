@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebSpace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#EEF2FF;
+    --bg-2:#F6F0FF;
+    --blue-pastel:#A9C2F5;
+    --blue-deep:#5C7FE0;
+    --purple-pastel:#CBAFEE;
+    --purple-deep:#8A63D9;
+    --text-dark:#28243F;
+    --text-muted:#665F82;
+    --white:#FFFFFF;
+    --card-bg:rgba(255,255,255,0.62);
+    --card-border:rgba(255,255,255,0.9);
+    --shadow:0 20px 45px -20px rgba(90,80,160,0.35);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    color:var(--text-dark);
+    background:linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 55%, #F0EBFF 100%);
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  h1,h2,h3,h4{font-family:'Space Grotesk', sans-serif; font-weight:700; letter-spacing:-0.01em;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  ::selection{background:var(--purple-pastel); color:var(--text-dark);}
+
+  .wrap{position:relative; z-index:2;}
+  /* ---------- INTERACTIVE DOT BACKGROUND ---------- */
+  #bgCanvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+}
+
+  /* ---------- NAVBAR ---------- */
+  nav{
+    position:fixed; top:22px; right:22px; z-index:50;
+    display:flex; align-items:center; gap:4px;
+    background:rgba(255,255,255,0.55);
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid var(--card-border);
+    border-radius:999px;
+    padding:8px;
+    box-shadow:var(--shadow);
+  }
+  .nav-brand{
+    display:flex; align-items:center; gap:8px;
+    padding:8px 14px 8px 10px;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px;
+    color:var(--text-dark);
+    border-right:1px solid rgba(120,100,180,0.15);
+    margin-right:4px;
+  }
+  .nav-brand .dot{
+    width:10px; height:10px; border-radius:50%;
+    background:linear-gradient(135deg, var(--blue-deep), var(--purple-deep));
+    box-shadow:0 0 0 4px rgba(140,120,220,0.18);
+  }
+  nav a{
+    text-decoration:none;
+    color:var(--text-muted);
+    font-size:13.5px; font-weight:600;
+    padding:9px 14px;
+    border-radius:999px;
+    transition:all .25s ease;
+    white-space:nowrap;
+  }
+  nav a:hover, nav a.active{
+    color:var(--white);
+    background:linear-gradient(135deg, var(--blue-deep), var(--purple-deep));
+    box-shadow:0 6px 14px -4px rgba(110,90,210,0.55);
+  }
+  .nav-toggle{display:none;}
+  @media (max-width:900px){
+    nav{
+      top:16px; right:16px; left:16px;
+      flex-wrap:wrap; justify-content:flex-end; border-radius:22px;
+    }
+    .nav-brand{width:100%; justify-content:space-between; border-right:none; border-bottom:1px solid rgba(120,100,180,0.15); margin-right:0; margin-bottom:4px;}
+    nav a{font-size:12.5px; padding:8px 10px;}
+  }
+
+  section{
+    position:relative;
+    padding:120px 8vw 90px;
+    max-width:1280px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--purple-deep);
+    background:rgba(203,175,238,0.25);
+    border:1px solid rgba(203,175,238,0.6);
+    padding:6px 14px; border-radius:999px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--purple-deep);}
+
+  /* ---------- HERO ---------- */
+  #home{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding-top:140px;
+  }
+  .hero-title{
+    font-size:clamp(2.4rem, 6vw, 4.6rem);
+    line-height:1.05;
+    color:var(--text-dark);
+    max-width:16ch;
+  }
+  .hero-title .grad{
+    background:linear-gradient(100deg, var(--blue-deep), var(--purple-deep) 70%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-sub{
+    margin-top:26px; font-size:1.15rem; color:var(--text-muted);
+    max-width:52ch; line-height:1.7;
+  }
+  .hero-cta{margin-top:38px; display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15px;
+    padding:14px 26px; border-radius:14px; border:none; cursor:pointer;
+    text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--blue-deep), var(--purple-deep));
+    color:var(--white); box-shadow:0 14px 30px -12px rgba(110,90,210,0.65);
+  }
+  .btn-primary:hover{transform:translateY(-3px); box-shadow:0 18px 36px -12px rgba(110,90,210,0.8);}
+  .btn-ghost{
+    background:rgba(255,255,255,0.6); color:var(--text-dark);
+    border:1px solid rgba(140,120,220,0.35);
+  }
+  .btn-ghost:hover{transform:translateY(-3px); background:rgba(255,255,255,0.9);}
+
+  .hero-stack{
+    margin-top:70px; display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .stack-chip{
+    font-family:'JetBrains Mono', monospace; font-size:13px;
+    padding:10px 16px; border-radius:12px;
+    background:var(--card-bg); border:1px solid var(--card-border);
+    color:var(--text-dark); backdrop-filter:blur(10px);
+  }
+
+  /* ---------- SHARED CARD ---------- */
+  .card{
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:28px;
+    backdrop-filter:blur(16px) saturate(160%);
+    -webkit-backdrop-filter:blur(16px) saturate(160%);
+    box-shadow:var(--shadow);
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .section-head{max-width:640px; margin-bottom:56px;}
+  .section-head h2{font-size:clamp(1.8rem,3.4vw,2.6rem); margin-bottom:14px;}
+  .section-head p{color:var(--text-muted); font-size:1.02rem; line-height:1.7;}
+
+  /* ---------- MATERI ---------- */
+  .materi-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:24px;
+  }
+
+  .materi-card{
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition:transform .35s ease, box-shadow .35s ease, border-color .35s ease, background .35s ease;
+  }
+
+  .materi-card::before{
+    content:'';
+    position:absolute; inset:0;
+    background:linear-gradient(135deg, rgba(169,194,245,0.35), rgba(203,175,238,0.35));
+    opacity:0;
+    transition:opacity .35s ease;
+    pointer-events:none;
+  }
+
+  .materi-card:hover{
+    transform:translateY(-10px) scale(1.02);
+    border-color:rgba(140,120,220,0.6);
+    box-shadow:0 26px 50px -18px rgba(90,70,190,0.55);
+  }
+
+  .materi-card:hover::before{opacity:1;}
+  .materi-card:active{transform:translateY(-6px) scale(0.99);}
+  .materi-icon{
+    width:52px; height:52px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; margin-bottom:18px;
+    background:linear-gradient(135deg, var(--blue-pastel), var(--purple-pastel));
+    box-shadow:0 8px 18px -8px rgba(110,90,210,0.5);
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease;
+    position:relative; z-index:1;
+  }
+
+  .materi-card:hover .materi-icon{
+    transform:scale(1.15) rotate(-8deg);
+    box-shadow:0 14px 26px -10px rgba(110,90,210,0.7);
+  }
+
+  .materi-card h3{
+    font-size:1.2rem; margin-bottom:10px;
+    position:relative; z-index:1;
+    transition:color .3s ease;
+  }
+
+  .materi-card:hover h3{color:var(--purple-deep);}
+  .materi-card p{color:var(--text-muted); font-size:0.95rem; line-height:1.6; position:relative; z-index:1;}
+  .materi-tag{
+    display:inline-block; margin-top:16px;
+    font-family:'JetBrains Mono', monospace; font-size:11.5px;
+    color:var(--purple-deep); letter-spacing:0.05em;
+    position:relative; z-index:1;
+    transition:transform .3s ease;
+  }
+
+  .materi-card:hover .materi-tag{transform:translateX(4px);}
+
+  /* ---------- PENJELASAN (tabs) ---------- */
+  .tabs{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:34px;}
+  .tab-btn{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px;
+    padding:12px 20px; border-radius:12px; cursor:pointer;
+    background:rgba(255,255,255,0.5); border:1px solid rgba(140,120,220,0.3);
+    color:var(--text-muted); transition:all .25s ease;
+  }
+
+  .tab-btn.active{
+    background:linear-gradient(135deg, var(--blue-deep), var(--purple-deep));
+    color:var(--white); box-shadow:0 10px 22px -10px rgba(110,90,210,0.6);
+  }
+
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block; animation:fadeUp .5s ease;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+  .tab-panel .card{display:grid; grid-template-columns:1.1fr 1fr; gap:36px; align-items:center;}
+  .tab-panel h3{font-size:1.6rem; margin-bottom:16px;}
+  .tab-panel p{color:var(--text-muted); line-height:1.8; font-size:1rem; margin-bottom:14px;}
+  .tab-visual{
+    aspect-ratio:1/0.85; border-radius:16px;
+    background:linear-gradient(150deg, var(--blue-pastel), var(--purple-pastel));
+    display:flex; align-items:center; justify-content:center;
+    font-size:64px; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.5);
+  }
+
+  @media (max-width:760px){.tab-panel .card{grid-template-columns:1fr;} .tab-visual{order:-1;}}
+
+  /* ---------- FUNGSI ---------- */
+  .fungsi-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:22px;}
+  .fungsi-card h4{font-size:1.05rem; margin-bottom:14px; display:flex; align-items:center; gap:10px;}
+  .fungsi-card ul{list-style:none;}
+  .fungsi-card li{
+    font-size:0.92rem; color:var(--text-muted); line-height:1.6;
+    padding:8px 0 8px 22px; position:relative;
+    border-bottom:1px dashed rgba(140,120,220,0.25);
+  }
+
+  .fungsi-card li:last-child{border-bottom:none;}
+  .fungsi-card li::before{
+    content:'→'; position:absolute; left:0; color:var(--purple-deep); font-weight:700;
+  }
+
+  /* ---------- CARA KERJA ---------- */
+  .flow-box{padding:40px 30px;}
+  .flow-track{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin:50px 0 30px; position:relative;
+    flex-wrap:wrap;
+  }
+
+  .flow-line{
+    position:absolute; top:34px; left:5%; right:5%; height:3px;
+    background:repeating-linear-gradient(90deg, rgba(140,120,220,0.35) 0 8px, transparent 8px 16px);
+    z-index:0;
+  }
+
+  .flow-node{
+    position:relative; z-index:1; flex:1; min-width:140px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    gap:10px;
+  }
+
+  .flow-circle{
+    width:68px; height:68px; border-radius:50%;
+    background:var(--white); border:2px solid rgba(140,120,220,0.4);
+    display:flex; align-items:center; justify-content:center; font-size:28px;
+    transition:all .3s ease;
+    box-shadow:0 10px 24px -12px rgba(90,80,160,0.4);
+  }
+
+  .flow-node span{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13.5px;}
+  .flow-node small{color:var(--text-muted); font-size:11.5px; max-width:130px;}
+  .flow-circle.pulse{
+    border-color:var(--purple-deep);
+    background:linear-gradient(135deg, var(--blue-pastel), var(--purple-pastel));
+    box-shadow:0 0 0 10px rgba(140,120,220,0.18);
+  }
+
+  .packet{
+    position:absolute; top:26px; width:16px; height:16px; border-radius:50%;
+    background:linear-gradient(135deg, var(--blue-deep), var(--purple-deep));
+    box-shadow:0 0 12px 3px rgba(140,120,220,0.7);
+    opacity:0; z-index:2;
+  }
+
+  .flow-controls{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:10px;}
+  .flow-status{
+    font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text-muted);
+    min-height:20px;
+  }
+
+  /* ---------- PROFILE ---------- */
+  .profile-card{
+    display:grid; grid-template-columns:auto 1fr; gap:32px; align-items:center;
+    padding:40px;
+  }
+
+  .profile-avatar{
+    width:120px; height:120px; border-radius:26px;
+    background:linear-gradient(135deg, var(--blue-deep), var(--purple-deep));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:40px; color:#fff;
+    box-shadow:0 16px 34px -14px rgba(110,90,210,0.7);
+  }
+
+  .profile-card h3{font-size:1.5rem; margin-bottom:6px;}
+  .profile-role{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--purple-deep);
+    margin-bottom:14px; display:inline-block;
+  }
+
+  .profile-card p{color:var(--text-muted); line-height:1.7; margin-bottom:18px; max-width:60ch;}
+  .profile-links{display:flex; gap:12px; flex-wrap:wrap;}
+  .profile-links a{
+    font-size:13px; font-weight:600; text-decoration:none; color:var(--text-dark);
+    background:rgba(255,255,255,0.6); border:1px solid rgba(140,120,220,0.3);
+    padding:9px 16px; border-radius:10px; transition:all .25s ease;
+  }
+
+  .profile-links a:hover{background:var(--white); transform:translateY(-2px);}
+  @media (max-width:600px){.profile-card{grid-template-columns:1fr; text-align:center;} .profile-links{justify-content:center;}}
+
+  footer{
+    text-align:center; padding:40px 8vw 60px;
+    color:var(--text-muted); font-size:13px;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.show{opacity:1; transform:translateY(0);}
+
+  .social-links{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:14px;
+  }
+
+  .social-btn{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:13px;
+  font-weight:600;
+  text-decoration:none;
+  color:var(--text-dark);
+  background:rgba(255,255,255,0.6);
+  border:1px solid rgba(140,120,220,0.3);
+  padding:10px 18px;
+  border-radius:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:transform .3s ease, box-shadow .3s ease, background .3s ease, color .3s ease;
+ }
+
+ .social-btn:hover{
+  transform:translateY(-4px) scale(1.05);
+  color:#fff;
+ }
+
+ .social-btn.instagram:hover{
+  background:linear-gradient(135deg, #f58529, #dd2a7b, #8134af, #515bd4);
+  box-shadow:0 12px 24px -10px rgba(221,42,123,0.6);
+  border-color:transparent;
+ }
+
+ .social-btn.tiktok:hover{
+  background:linear-gradient(135deg, #5C7FE0, #8A63D9);
+  box-shadow:0 12px 24px -10px rgba(0,0,0,0.5);
+  border-color:transparent;
+ }
+
+ .social-btn.github:hover{
+  background:linear-gradient(135deg, #5C7FE0, #8A63D9);
+  box-shadow:0 12px 24px -10px rgba(90,80,190,0.6);
+  border-color:transparent;
+ }
+
+</style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+<nav>
+  <div class="nav-brand"><span class="dot"></span> Belajar Web</div>
+  <a href="#home" class="nav-link">Home</a>
+  <a href="#materi" class="nav-link">Materi</a>
+  <a href="#penjelasan" class="nav-link">Penjelasan</a>
+  <a href="#fungsi" class="nav-link">Fungsi</a>
+  <a href="#carakerja" class="nav-link">Cara Kerja</a>
+  <a href="halaman2.html" class="nav-link">Materi Lanjutan →</a>
+  <a href="#profile" class="nav-link">Profile Pembuat</a>
+</nav>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="eyebrow">Penjelasan Web Development</div>
+     <h1 class="hero-title">Pahami cara kerja website, dari <span class="grad">tampilan sampai database.</span></h1>
+     <p class="hero-sub">
+      WebSpace merangkum empat fondasi dasar pembuatan website — UI/UX Design, Frontend, Backend,
+      dan Database — dalam satu halaman interaktif. Jelajahi setiap bagian untuk memahami bagaimana
+      sebuah website benar-benar bekerja.
+     </p>
+
+    <div class="hero-cta">
+      <a href="#materi" class="btn btn-primary">Mulai Belajar ↓</a>
+      <a href="#carakerja" class="btn btn-ghost">Lihat Simulasi Cara Kerja</a>
+    </div>
+
+    <div class="hero-stack">
+      <div class="stack-chip">🎨 UI/UX Design</div>
+      <div class="stack-chip">💻 Frontend</div>
+      <div class="stack-chip">⚙️ Backend</div>
+      <div class="stack-chip">🗄️ Database</div>
+    </div>
+  </section>
+
+  <!-- MATERI -->
+  <section id="materi">
+    <div class="section-head reveal">
+      <div class="eyebrow">Kurikulum Singkat</div>
+      <h2>Materi Utama</h2>
+      <p>Klik salah satu kartu di bawah untuk langsung meloncat ke penjelasan lengkapnya.</p>
+    </div>
+    <div class="materi-grid">
+      <a href="#penjelasan" data-tab="uiux" class="materi-card card reveal" style="text-decoration:none; color:inherit;">
+        <div class="materi-icon">🎨</div>
+        <h3>UI/UX Design</h3>
+        <p>Merancang tampilan yang indah sekaligus pengalaman yang nyaman digunakan oleh pengguna.</p>
+        <span class="materi-tag">01 · DESAIN</span>
+      </a>
+      <a href="#penjelasan" data-tab="frontend" class="materi-card card reveal" style="text-decoration:none; color:inherit;">
+        <div class="materi-icon">💻</div>
+        <h3>Frontend Development</h3>
+        <p>Mengubah desain menjadi kode HTML, CSS, dan JavaScript yang berjalan di browser pengguna.</p>
+        <span class="materi-tag">02 · TAMPILAN</span>
+      </a>
+      <a href="#penjelasan" data-tab="backend" class="materi-card card reveal" style="text-decoration:none; color:inherit;">
+        <div class="materi-icon">⚙️</div>
+        <h3>Backend Development</h3>
+        <p>Logika di balik layar: server, API, autentikasi, dan pemrosesan data website.</p>
+        <span class="materi-tag">03 · LOGIKA</span>
+      </a>
+      <a href="#penjelasan" data-tab="database" class="materi-card card reveal" style="text-decoration:none; color:inherit;">
+        <div class="materi-icon">🗄️</div>
+        <h3>Database</h3>
+        <p>Tempat semua data website disimpan, diatur, dan diambil kembali saat dibutuhkan.</p>
+        <span class="materi-tag">04 · PENYIMPANAN</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- PENJELASAN -->
+  <section id="penjelasan">
+    <div class="section-head reveal">
+      <div class="eyebrow">Pembahasan Mendalam</div>
+      <h2>Apa Sebenarnya Semua Ini?</h2>
+      <p>Pilih tab untuk membaca penjelasan lengkap dari masing-masing bidang.</p>
+    </div>
+
+    <div class="tabs reveal">
+      <button class="tab-btn active" data-target="uiux">🎨 UI/UX Design</button>
+      <button class="tab-btn" data-target="frontend">💻 Frontend</button>
+      <button class="tab-btn" data-target="backend">⚙️ Backend</button>
+      <button class="tab-btn" data-target="database">🗄️ Database</button>
+    </div>
+
+    <div class="tab-panel active" id="uiux">
+      <div class="card">
+        <div>
+          <h3>UI/UX Design</h3>
+          <p><strong>UI (User Interface)</strong> adalah tampilan visual sebuah produk digital — warna, tipografi, tombol, ikon, dan tata letak yang dilihat langsung oleh pengguna.</p>
+          <p><strong>UX (User Experience)</strong> adalah keseluruhan pengalaman pengguna saat berinteraksi dengan produk tersebut: apakah mudah dipahami, apakah alurnya masuk akal, dan apakah tujuannya tercapai tanpa kebingungan.</p>
+          <p>Seorang UI/UX Designer biasanya bekerja mulai dari riset pengguna, membuat wireframe, prototype interaktif, hingga menguji desain kepada pengguna asli sebelum diserahkan ke tim frontend.</p>
+        </div>
+        <div class="tab-visual">🎨</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="frontend">
+      <div class="card">
+        <div>
+          <h3>Frontend Development</h3>
+          <p>Frontend adalah bagian website yang <strong>langsung dilihat dan disentuh oleh pengguna</strong> di dalam browser. Semua yang tampil di layar — tombol, formulir, animasi, gambar — dibangun oleh frontend developer.</p>
+          <p>Tiga teknologi dasarnya adalah <span class="mono">HTML</span> (struktur konten), <span class="mono">CSS</span> (tampilan & tata letak), dan <span class="mono">JavaScript</span> (interaktivitas). Framework seperti React, Vue, atau Svelte digunakan untuk membangun tampilan yang lebih kompleks secara efisien.</p>
+          <p>Frontend bertugas mengambil desain dari UI/UX Designer dan mengubahnya menjadi halaman yang benar-benar bisa dijalankan di berbagai perangkat.</p>
+        </div>
+        <div class="tab-visual">💻</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="backend">
+      <div class="card">
+        <div>
+          <h3>Backend Development</h3>
+          <p>Backend adalah "dapur" dari sebuah website — bagian yang tidak terlihat pengguna, tetapi menjalankan seluruh logika di balik layar: memproses permintaan, mengatur autentikasi login, menjalankan aturan bisnis, dan berkomunikasi dengan database.</p>
+          <p>Backend biasanya dibangun dengan bahasa seperti <span class="mono">Node.js</span>, <span class="mono">Python</span>, <span class="mono">PHP</span>, atau <span class="mono">Java</span>, dan mengekspos data melalui <strong>API</strong> agar dapat diminta oleh frontend.</p>
+          <p>Tanpa backend, sebuah website hanya akan menjadi halaman statis tanpa data yang dinamis atau proses seperti login, pembayaran, dan pencarian.</p>
+        </div>
+        <div class="tab-visual">⚙️</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="database">
+      <div class="card">
+        <div>
+          <h3>Database</h3>
+          <p>Database adalah tempat penyimpanan seluruh data website secara terstruktur — mulai dari akun pengguna, produk, transaksi, hingga komentar.</p>
+          <p>Ada dua jenis utama: <strong>SQL</strong> (seperti MySQL, PostgreSQL) yang menyimpan data dalam bentuk tabel berelasi, dan <strong>NoSQL</strong> (seperti MongoDB) yang menyimpan data dalam bentuk dokumen fleksibel.</p>
+          <p>Backend berkomunikasi dengan database menggunakan query untuk mengambil, menambah, mengubah, atau menghapus data — proses yang sering disingkat <span class="mono">CRUD</span>.</p>
+        </div>
+        <div class="tab-visual">🗄️</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNGSI -->
+  <section id="fungsi">
+    <div class="section-head reveal">
+      <div class="eyebrow">Peran Masing-Masing</div>
+      <h2>Fungsi Setiap Bidang</h2>
+      <p>Ringkasan tugas dan tanggung jawab utama dari setiap peran dalam pembuatan website.</p>
+    </div>
+    <div class="fungsi-grid">
+      <div class="card fungsi-card reveal">
+        <h4>🎨 Fungsi UI/UX Design</h4>
+        <ul>
+          <li>Merancang alur pengguna yang mudah dipahami</li>
+          <li>Menentukan warna, tipografi, dan komponen visual</li>
+          <li>Membuat wireframe dan prototype interaktif</li>
+          <li>Menguji kenyamanan penggunaan sebelum produk dirilis</li>
+        </ul>
+      </div>
+      <div class="card fungsi-card reveal">
+        <h4>💻 Fungsi Frontend</h4>
+        <ul>
+          <li>Mengubah desain menjadi kode yang bisa ditampilkan browser</li>
+          <li>Menangani interaksi seperti klik, animasi, dan navigasi</li>
+          <li>Memastikan tampilan responsif di semua perangkat</li>
+          <li>Mengambil data dari backend lalu menampilkannya ke pengguna</li>
+        </ul>
+      </div>
+      <div class="card fungsi-card reveal">
+        <h4>⚙️ Fungsi Backend</h4>
+        <ul>
+          <li>Memproses permintaan yang dikirim dari frontend</li>
+          <li>Menjalankan logika bisnis dan validasi data</li>
+          <li>Mengatur autentikasi dan keamanan pengguna</li>
+          <li>Menjembatani komunikasi antara frontend dan database</li>
+        </ul>
+      </div>
+      <div class="card fungsi-card reveal">
+        <h4>🗄️ Fungsi Database</h4>
+        <ul>
+          <li>Menyimpan seluruh data website secara terstruktur</li>
+          <li>Menjaga data tetap konsisten dan aman</li>
+          <li>Melayani permintaan ambil/simpan data dari backend</li>
+          <li>Mendukung pencarian dan pengurutan data dalam jumlah besar</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARA KERJA -->
+  <section id="carakerja">
+    <div class="section-head reveal">
+      <div class="eyebrow">Simulasi Interaktif</div>
+      <h2>Bagaimana Semuanya Bekerja Bersama?</h2>
+      <p>Klik tombol di bawah untuk mensimulasikan perjalanan sebuah permintaan (request) dari pengguna hingga kembali menjadi tampilan di layar.</p>
+    </div>
+    
+    <div class="card flow-box reveal">
+      <div class="flow-track" id="flowTrack">
+        <div class="flow-line"></div>
+        <div class="flow-node" data-node="0">
+          <div class="flow-circle">🧑</div>
+          <span>Pengguna</span>
+          <small>Membuka website / klik tombol</small>
+        </div>
+        <div class="flow-node" data-node="1">
+          <div class="flow-circle">💻</div>
+          <span>Frontend</span>
+          <small>Mengirim request ke server</small>
+        </div>
+        <div class="flow-node" data-node="2">
+          <div class="flow-circle">⚙️</div>
+          <span>Backend</span>
+          <small>Memproses logika & validasi</small>
+        </div>
+        <div class="flow-node" data-node="3">
+          <div class="flow-circle">🗄️</div>
+          <span>Database</span>
+          <small>Mengambil / menyimpan data</small>
+        </div>
+        <div class="flow-node" data-node="4">
+          <div class="flow-circle">📄</div>
+          <span>Respons</span>
+          <small>Data dikirim balik ke layar</small>
+        </div>
+        <div class="packet" id="packet"></div>
+      </div>
+      <div class="flow-controls">
+        <button class="btn btn-primary" id="playFlow">▶ Kirim Request</button>
+        <div class="flow-status" id="flowStatus">Klik tombol untuk memulai simulasi.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile">
+    <div class="section-head reveal">
+      <div class="eyebrow">Tentang Pembuat</div>
+      <h2>Profile Pembuat</h2>
+    </div>
+    <div class="card profile-card reveal">
+
+      <div>
+        <h3>Pembuat WebSpace</h3>
+        <span class="profile-role">WEB DEVELOPER &amp; PELAJAR</span>
+        <p>Halaman ini dibuat sebagai materi pengantar untuk memahami dasar-dasar pembuatan website:
+        UI/UX Design, Frontend, Backend, dan Database, dikemas dalam satu pengalaman visual yang interaktif
+        agar lebih mudah dipahami oleh siapa saja yang baru mulai belajar web development. Semangat
+        belajarnya teman-teman!</p>
+
+        <div class="profile-links">
+          <a href="#materi">📚 Lihat Materi</a>
+          <a href="#carakerja">🔗 Coba Simulasi</a>
+        </div>
+
+        <div class="social-links">
+          <a href="https://www.instagram.com/rhaa.py?igsh=MXRiY3lwcnl1YmRpbg==" target="_blank" class="social-btn instagram">📷 Instagram</a>
+          <a href="https://www.tiktok.com/@rrhaa_44?_r=1&_t=ZS-98IHGB54sK8" target="_blank" class="social-btn tiktok">🎵 TikTok</a>
+          <a href="https://github.com/rhaissasalsabilla35rpl-a11y?tab=repositories" target="_blank" class="social-btn github"> github</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- LANJUT KE HALAMAN 2 -->
+  <section id="lanjut" style="padding-top:40px; padding-bottom:20px;">
+    <div class="card reveal" style="text-align:center; padding:50px 30px;">
+      <div class="eyebrow" style="margin-bottom:16px;">Lanjut Belajar</div>
+      <h2 style="font-size:clamp(1.5rem,3vw,2.1rem); margin-bottom:14px;">Penasaran Soal Format File dalam Coding?</h2>
+      <p style="color:var(--text-muted); max-width:56ch; margin:0 auto 28px; line-height:1.7;">
+        Lanjut ke halaman berikutnya untuk belajar format file .html, .js, .apk, .exe, dan lainnya —
+        lengkap dengan cara kerja, penanganan error/crash, dan langkah membuat aplikasi maupun website dari nol.
+      </p>
+      <a href="halaman2.html" class="btn btn-primary">Lanjut ke Halaman Berikutnya →</a>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 WebCraft — Dibuat untuk belajar UI/UX, Frontend, Backend &amp; Database.
+  </footer>
+</div>
+
+
+
+<script>
+/* ================= NAVBAR ACTIVE LINK ================= */
+ const navLinks = document.querySelectorAll('.nav-link');
+ const sections = document.querySelectorAll('section');
+ function onScrollNav(){
+  let current = sections[0].id;
+  sections.forEach(sec=>{
+    if(window.scrollY + 140 >= sec.offsetTop) current = sec.id;
+  });
+  navLinks.forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+  });
+ }
+ window.addEventListener('scroll', onScrollNav);
+ onScrollNav();
+
+/* ================= REVEAL ON SCROLL ================= */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){ en.target.classList.add('show'); io.unobserve(en.target); }
+  });
+}, {threshold:0.15});
+revealEls.forEach(el=>io.observe(el));
+
+/* ================= TABS (PENJELASAN) ================= */
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+function activateTab(target){
+  tabBtns.forEach(b=>b.classList.toggle('active', b.dataset.target===target));
+  tabPanels.forEach(p=>p.classList.toggle('active', p.id===target));
+}
+tabBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>activateTab(btn.dataset.target));
+});
+document.querySelectorAll('.materi-card[data-tab]').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    setTimeout(()=>activateTab(card.dataset.tab), 300);
+  });
+});
+
+/* ================= CARA KERJA FLOW SIMULATION ================= */
+const playBtn = document.getElementById('playFlow');
+const flowStatus = document.getElementById('flowStatus');
+const flowTrack = document.getElementById('flowTrack');
+const packet = document.getElementById('packet');
+const nodes = document.querySelectorAll('.flow-node');
+const messages = [
+  'Pengguna mengklik tombol di halaman website...',
+  'Frontend mengirim request ke server backend...',
+  'Backend memproses logika dan memvalidasi data...',
+  'Backend mengambil / menyimpan data ke database...',
+  'Respons dikirim kembali dan ditampilkan ke pengguna ✅'
+];
+let flowRunning = false;
+
+function movePacketTo(index){
+  const node = nodes[index];
+  const trackRect = flowTrack.getBoundingClientRect();
+  const nodeRect = node.querySelector('.flow-circle').getBoundingClientRect();
+  const left = nodeRect.left - trackRect.left + nodeRect.width/2 - 8;
+  packet.style.left = left + 'px';
+  packet.style.opacity = '1';
+}
+
+async function runFlow(){
+  if(flowRunning) return;
+  flowRunning = true;
+  playBtn.disabled = true;
+  playBtn.style.opacity = '0.6';
+  nodes.forEach(n=>n.querySelector('.flow-circle').classList.remove('pulse'));
+
+  for(let i=0;i<nodes.length;i++){
+    movePacketTo(i);
+    nodes[i].querySelector('.flow-circle').classList.add('pulse');
+    flowStatus.textContent = messages[i];
+    await new Promise(r=>setTimeout(r, 900));
+    if(i < nodes.length -1){
+      nodes[i].querySelector('.flow-circle').classList.remove('pulse');
+    }
+  }
+  packet.style.opacity = '0';
+  flowStatus.textContent = 'Simulasi selesai. Klik lagi untuk mengulang.';
+  playBtn.disabled = false;
+  playBtn.style.opacity = '1';
+  flowRunning = false;
+}
+playBtn.addEventListener('click', runFlow);
+window.addEventListener('resize', ()=>{ packet.style.opacity = '0'; });
+/* ================= INTERACTIVE DOT BACKGROUND ================= */
+(function(){
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, dots = [];
+  const mouse = { x:-9999, y:-9999 };
+
+  const dotColor = 'rgba(120,100,200,0.55)';
+  const lineColor = 'rgba(140,120,220,0.18)';
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const area = w * h;
+    const count = Math.min(140, Math.max(50, Math.floor(area / 16000)));
+    dots = Array.from({length: count}, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      r: Math.random() * 1.6 + 1.2
+    }));
+  }
+
+  window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches[0]) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }
+  }, { passive:true });
+  window.addEventListener('touchend', () => { mouse.x = -9999; mouse.y = -9999; });
+
+  const REPEL_RADIUS = 130;
+  const LINK_RADIUS = 110;
+
+  function animate(){
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < dots.length; i++){
+      const d = dots[i];
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > w) d.vx *= -1;
+      if (d.y < 0 || d.y > h) d.vy *= -1;
+
+      const dx = d.x - mouse.x, dy = d.y - mouse.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < REPEL_RADIUS){
+        const force = (REPEL_RADIUS - dist) / REPEL_RADIUS;
+        const angle = Math.atan2(dy, dx);
+        d.x += Math.cos(angle) * force * 4;
+        d.y += Math.sin(angle) * force * 4;
+      }
+
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = dotColor;
+      ctx.fill();
+    }
+
+    for (let i = 0; i < dots.length; i++){
+      const a = dots[i];
+      if (Math.hypot(a.x - mouse.x, a.y - mouse.y) < LINK_RADIUS){
+        for (let j = i + 1; j < dots.length; j++){
+          const b = dots[j];
+          if (Math.hypot(a.x - b.x, a.y - b.y) < 90){
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = lineColor;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  animate();
+})();
+</script>
+
+</body>
+</html>

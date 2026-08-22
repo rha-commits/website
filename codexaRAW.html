@@ -1,0 +1,4028 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codexa — Basic Development Guide</title>
+
+    <style>
+:root {
+    --pink-50: #fff7fb;
+    --pink-100: #ffe9f3;
+    --pink-200: #ffd0e3;
+    --pink-300: #ffafd0;
+    --pink-400: #ff8fbd;
+    --pink-500: #f76fa9;
+    --pink-600: #e95898;
+    --text: #302633;
+    --muted: #806f7c;
+    --white: #ffffff;
+    --border: #f2dce7;
+    --shadow:
+        0 15px 45px rgba(215, 104, 153, 0.12);
+    --sidebar-width: 270px;
+    --radius: 20px;
+    --transition:
+        0.25s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+body {
+    font-family: "Inter", sans-serif;
+
+    background:
+        radial-gradient(
+            circle at 85% 5%,
+            rgba(255, 193, 216, 0.28),
+            transparent 28%
+        ),
+        #ffffff;
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+
+body.dark {
+    --text: #f9eaf2;
+    --muted: #bfaeba;
+
+    --white: #241c23;
+    --border: #3c2d37;
+
+    background:
+        radial-gradient(
+            circle at 85% 5%,
+            rgba(247, 111, 169, 0.1),
+            transparent 30%
+        ),
+        #171218;
+}
+
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+button,
+input {
+    font-family: inherit;
+}
+
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid var(--border);
+    padding: 25px 18px;
+    z-index: 1000;
+    transition:
+        width var(--transition),
+        transform var(--transition);
+        overflow: hidden;
+}
+
+body.dark .sidebar {
+    background: rgba(36, 28, 35, 0.92);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px 28px;
+}
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background:
+        linear-gradient(
+            135deg,
+            var(--pink-400),
+            var(--pink-600)
+        );
+    color: white;
+    font-family: "Poppins", sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    box-shadow:
+        0 8px 25px rgba(247, 111, 169, 0.3);
+}
+
+.brand-text {
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+.brand-text strong {
+    font-family: "Poppins", sans-serif;
+
+    font-size: 18px;
+}
+
+
+.brand-text span {
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+
+.sidebar-toggle {
+    position: absolute;
+    right: -13px;
+    top: 28px;
+    width: 27px;
+    height: 27px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--pink-600);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+
+.sidebar-toggle:hover {
+    transform: rotate(180deg);
+    background: var(--pink-500);
+    color: white;
+}
+
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+.navigation {
+    height: calc(100vh - 175px);
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding-right: 2px;
+    padding-bottom: 15px;
+}
+
+
+/* Scrollbar navbar */
+
+.navigation::-webkit-scrollbar {
+    width: 5px;
+}
+
+.navigation::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.navigation::-webkit-scrollbar-thumb {
+    background: rgba(233, 88, 152, 0.25);
+    border-radius: 10px;
+}
+
+.navigation::-webkit-scrollbar-thumb:hover {
+    background: var(--pink-400);
+}
+
+
+/* Judul kategori */
+
+.nav-title {
+    margin: 18px 10px 8px;
+
+    color: #b39aa9;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+}
+
+
+/* Tombol navbar */
+
+.nav-link {
+    display: flex;
+
+    align-items: center;
+    gap: 12px;
+
+    padding: 10px 12px;
+    margin-bottom: 3px;
+
+    border-radius: 12px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+
+/* Icon */
+
+.nav-link span:first-child {
+    width: 22px;
+
+    flex-shrink: 0;
+
+    text-align: center;
+}
+
+
+/* Hover */
+
+.nav-link:hover {
+    background: var(--pink-100);
+
+    color: var(--pink-600);
+
+    transform: translateX(4px);
+}
+
+
+/* Dark mode hover */
+
+body.dark .nav-link:hover {
+    background: rgba(247, 111, 169, 0.1);
+}
+
+
+/* Active */
+
+.nav-link.active {
+    background:
+        linear-gradient(
+            90deg,
+            var(--pink-100),
+            transparent
+        );
+
+    color: var(--pink-600);
+
+    font-weight: 700;
+
+    border-left: 3px solid var(--pink-500);
+}
+
+
+/* =====================================================
+   SIDEBAR FOOTER
+===================================================== */
+
+.sidebar-footer {
+    position: absolute;
+
+    left: 18px;
+    right: 18px;
+    bottom: 20px;
+
+    z-index: 10;
+
+    padding-top: 8px;
+
+    background: var(--white);
+}
+
+
+/* Theme button */
+
+.theme-button {
+    width: 100%;
+
+    min-height: 40px;
+
+    border: 1px solid var(--border);
+
+    outline: none;
+
+    background: var(--white);
+
+    color: var(--text);
+
+    padding: 10px;
+
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+
+/* Theme button hover */
+
+.theme-button:hover {
+    border-color: var(--pink-400);
+
+    color: var(--pink-600);
+
+    background: var(--pink-50);
+
+    transform: translateY(-2px);
+}
+
+
+/* Hilangkan outline/fokus kotak bawaan browser */
+
+.theme-button:focus,
+.theme-button:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+
+/* Dark mode */
+
+body.dark .sidebar-footer {
+    background: var(--white);
+}
+
+body.dark .theme-button {
+    background: var(--white);
+}
+
+
+/* Copyright */
+
+.sidebar-mini {
+    display: flex;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    margin-top: 10px;
+
+    color: #b39aa9;
+
+    font-size: 10px;
+}
+
+
+/* =====================================================
+   COLLAPSED SIDEBAR
+===================================================== */
+
+.sidebar.collapsed {
+    width: 80px;
+}
+
+
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .nav-title,
+.sidebar.collapsed .nav-link span:last-child,
+.sidebar.collapsed .theme-button span,
+.sidebar.collapsed .sidebar-mini span:last-child {
+    display: none;
+}
+
+
+.sidebar.collapsed .brand {
+    justify-content: center;
+}
+
+
+.sidebar.collapsed .nav-link {
+    justify-content: center;
+}
+
+
+.sidebar.collapsed .theme-button {
+    font-size: 18px;
+}
+
+
+/* =====================================================
+   MAIN
+===================================================== */
+
+.main-content {
+    margin-left: var(--sidebar-width);
+
+    transition: margin-left var(--transition);
+}
+
+
+.sidebar.collapsed ~ .main-content {
+    margin-left: 80px;
+}
+
+
+.section {
+    width: min(1180px, 92%);
+
+    margin: auto;
+
+    padding: 90px 0;
+}
+
+
+.hero {
+    min-height: 100vh;
+
+    display: grid;
+
+    grid-template-columns:
+        1.15fr
+        0.85fr;
+
+    align-items: center;
+
+    gap: 70px;
+}
+
+
+.eyebrow,
+.section-label {
+    color: var(--pink-600);
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    letter-spacing: 2px;
+}
+
+
+.hero h1 {
+    margin-top: 15px;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: clamp(45px, 6vw, 78px);
+
+    line-height: 1.05;
+
+    letter-spacing: -3px;
+}
+
+
+.hero h1 span {
+    color: var(--pink-500);
+}
+
+
+.hero p {
+    max-width: 650px;
+
+    margin-top: 25px;
+
+    color: var(--muted);
+
+    font-size: 16px;
+}
+
+
+.hero-buttons {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-top: 30px;
+}
+
+
+/* =====================================================
+   BUTTON
+===================================================== */
+
+.button {
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 12px 20px;
+
+    border-radius: 12px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    transition: var(--transition);
+}
+
+
+.button.primary {
+    background:
+        linear-gradient(
+            135deg,
+            var(--pink-400),
+            var(--pink-600)
+        );
+
+    color: white;
+
+    box-shadow:
+        0 10px 25px rgba(247, 111, 169, 0.25);
+}
+
+
+.button.primary:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 15px 35px rgba(247, 111, 169, 0.35);
+}
+
+
+.button.secondary {
+    border: 1px solid var(--border);
+
+    background: var(--white);
+
+    color: var(--text);
+}
+
+
+.button.secondary:hover {
+    border-color: var(--pink-400);
+
+    color: var(--pink-600);
+
+    transform: translateY(-4px);
+}
+
+
+/* =====================================================
+   TERMINAL
+===================================================== */
+
+.hero-card {
+    min-height: 390px;
+
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #30242c,
+            #171217
+        );
+
+    padding: 15px;
+
+    box-shadow:
+        0 30px 80px rgba(67, 34, 51, 0.25);
+
+    transform: rotate(2deg);
+
+    transition: var(--transition);
+}
+
+
+.hero-card:hover {
+    transform:
+        rotate(0deg)
+        translateY(-8px);
+}
+
+
+.terminal-top {
+    display: flex;
+
+    gap: 6px;
+
+    padding: 5px;
+}
+
+
+.terminal-top span {
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+
+    background: #ffffff33;
+}
+
+
+.terminal-content {
+    padding: 35px 25px;
+
+    font-family: monospace;
+
+    color: #f8ddea;
+
+    font-size: 13px;
+}
+
+
+.terminal-content p {
+    margin-bottom: 14px;
+}
+
+
+.pink {
+    color: var(--pink-400);
+}
+
+
+.terminal-output {
+    color: #a997a3;
+}
+
+
+.cursor {
+    animation: blink 1s infinite;
+}
+
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+.search-section {
+    width: min(1180px, 92%);
+
+    margin: auto;
+}
+
+
+.search-box {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 15px 18px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 15px;
+
+    background: var(--white);
+
+    box-shadow: var(--shadow);
+}
+
+
+.search-box input {
+    flex: 1;
+
+    border: 0;
+
+    outline: 0;
+
+    background: transparent;
+
+    color: var(--text);
+
+    font-size: 13px;
+}
+
+
+.search-box kbd {
+    padding: 3px 7px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 5px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+
+/* =====================================================
+   SECTION HEADING
+===================================================== */
+
+.section-heading {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: end;
+
+    gap: 30px;
+
+    margin-bottom: 30px;
+}
+
+
+.section-heading h2 {
+    margin-top: 5px;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: clamp(28px, 4vw, 42px);
+
+    line-height: 1.15;
+}
+.section-heading > p {
+    max-width: 360px;
+    color: var(--muted);
+    font-size: 13px;
+}
+/* =====================================================
+   QUICK GRID
+===================================================== */
+.quick-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(4, 1fr);
+    gap: 15px;
+}
+.quick-card {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    transition: var(--transition);
+}
+.quick-card:hover {
+    transform: translateY(-7px);
+    border-color: var(--pink-300);
+    box-shadow: var(--shadow);
+}
+.quick-icon {
+    font-size: 27px;
+}
+.quick-card h3 {
+    margin-top: 15px;
+    font-size: 16px;
+}
+.quick-card p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+}
+/* =====================================================
+   CONTENT CARD
+===================================================== */
+.content-card {
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+.content-card h3 {
+    margin-bottom: 12px;
+    font-family: "Poppins", sans-serif;
+}
+.content-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+/* =====================================================
+   CONCEPT
+===================================================== */
+.concept-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 30px;
+}
+.concept {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    transition: var(--transition);
+}
+.concept:hover {
+    transform: translateY(-4px);
+    border-color: var(--pink-300);
+}
+.concept strong {
+    color: var(--pink-500);
+    font-size: 12px;
+}
+.concept h4 {
+    margin-top: 8px;
+}
+.concept p {
+    margin: 5px 0 0;
+    font-size: 12px;
+}
+/* =====================================================
+   FRONTEND BACKEND
+===================================================== */
+.split-grid {
+    display: grid;
+    grid-template-columns:
+        1fr
+        1fr;
+    gap: 20px;
+}
+.large-card {
+    padding: 35px;
+
+    border-radius: 22px;
+
+    transition: var(--transition);
+}
+
+
+.large-card:hover {
+    transform: translateY(-7px);
+}
+
+
+.large-card.frontend {
+    background: #fff0f6;
+
+    border: 1px solid #ffd5e5;
+}
+
+
+.large-card.backend {
+    background: #fff8fb;
+
+    border: 1px solid #f2dce7;
+}
+
+
+body.dark .large-card.frontend,
+body.dark .large-card.backend {
+    background: #291e25;
+}
+
+
+.card-number {
+    color: var(--pink-600);
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 2px;
+}
+
+
+.large-card h3 {
+    margin: 12px 0;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 25px;
+}
+
+
+.large-card p,
+.large-card li {
+    color: var(--muted);
+
+    font-size: 13px;
+}
+
+
+.large-card ul {
+    margin-top: 20px;
+
+    padding-left: 20px;
+}
+
+
+.flow-card {
+    margin-top: 20px;
+
+    padding: 22px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 18px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 18px;
+
+    background: var(--white);
+
+    box-shadow: var(--shadow);
+}
+
+
+.flow-card div {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 5px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+
+.flow-card strong {
+    color: var(--text);
+}
+
+
+/* =====================================================
+   UI UX
+===================================================== */
+
+.uiux-grid {
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        1fr;
+
+    gap: 50px;
+}
+
+
+.big-icon {
+    font-size: 40px;
+}
+
+
+.uiux-grid h3 {
+    margin-top: 10px;
+}
+
+
+.check-list {
+    list-style: none;
+
+    margin-top: 15px;
+
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        1fr;
+
+    gap: 8px;
+}
+
+
+.check-list li {
+    color: var(--muted);
+
+    font-size: 13px;
+}
+
+
+.check-list li::before {
+    content: "✓";
+
+    margin-right: 7px;
+
+    color: var(--pink-500);
+
+    font-weight: 800;
+}
+
+
+/* =====================================================
+   LANGUAGES
+===================================================== */
+
+.language-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 15px;
+}
+
+
+.language-card {
+    padding: 23px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 17px;
+
+    background: var(--white);
+
+    transition: var(--transition);
+}
+
+
+.language-card:hover {
+    transform: translateY(-6px);
+
+    border-color: var(--pink-300);
+
+    box-shadow: var(--shadow);
+}
+
+
+.language-card > span {
+    display: grid;
+
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 11px;
+
+    background: var(--pink-100);
+
+    color: var(--pink-600);
+
+    font-size: 11px;
+
+    font-weight: 800;
+}
+
+
+.language-card h3 {
+    margin-top: 15px;
+
+    font-size: 16px;
+}
+
+
+.language-card p {
+    margin: 7px 0;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+
+.language-card small {
+    color: var(--pink-600);
+
+    font-size: 10px;
+
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   TABLE
+===================================================== */
+
+.table-wrapper {
+    overflow-x: auto;
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius);
+
+    background: var(--white);
+
+    box-shadow: var(--shadow);
+}
+
+
+table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    min-width: 650px;
+}
+
+
+th,
+td {
+    padding: 15px 20px;
+
+    text-align: left;
+
+    border-bottom: 1px solid var(--border);
+
+    font-size: 13px;
+}
+
+
+th {
+    color: var(--pink-600);
+
+    background: var(--pink-50);
+
+    font-size: 11px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 1px;
+}
+
+
+td {
+    color: var(--muted);
+}
+
+
+tr {
+    transition: var(--transition);
+}
+
+
+tbody tr:hover {
+    background: var(--pink-50);
+}
+
+
+body.dark th,
+body.dark tbody tr:hover {
+    background: #2c2028;
+}
+
+
+/* =====================================================
+   API
+===================================================== */
+
+.api-flow {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin: 35px 0;
+}
+
+
+.api-box {
+    min-width: 110px;
+
+    padding: 18px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 5px;
+
+    border-radius: 15px;
+
+    background: var(--pink-50);
+
+    color: var(--pink-600);
+
+    font-size: 12px;
+}
+
+
+.api-flow > span {
+    color: var(--muted);
+    font-size: 11px;
+}
+.method-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+.method-grid div {
+    padding: 15px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+.method-grid strong {
+    color: var(--pink-600);
+}
+
+
+.method-grid span {
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+
+/* =====================================================
+   CODE
+===================================================== */
+
+.code-block {
+    margin-top: 25px;
+
+    overflow: hidden;
+
+    border-radius: 15px;
+
+    background: #1e171d;
+}
+
+
+.code-header {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 10px 15px;
+
+    color: #bbaab4;
+
+    border-bottom: 1px solid #ffffff12;
+
+    font-size: 11px;
+}
+
+
+.copy-button {
+    border: 1px solid #ffffff20;
+
+    border-radius: 7px;
+
+    padding: 5px 10px;
+
+    background: transparent;
+
+    color: #f4dbe7;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+
+.copy-button:hover {
+    background: var(--pink-500);
+
+    color: white;
+}
+
+
+pre {
+    padding: 20px;
+
+    overflow-x: auto;
+
+    color: #f5ddea;
+
+    font-family: monospace;
+
+    font-size: 12px;
+
+    line-height: 1.8;
+}
+
+
+/* =====================================================
+   DATABASE
+===================================================== */
+
+.database-grid {
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        1fr;
+
+    gap: 20px;
+}
+
+
+.database-flow {
+    margin-top: 20px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 15px;
+
+    padding: 25px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 17px;
+
+    background: var(--white);
+}
+
+
+.database-flow span {
+    padding: 9px 15px;
+
+    border-radius: 9px;
+
+    background: var(--pink-100);
+
+    color: var(--pink-600);
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+
+.database-flow b {
+    color: var(--muted);
+}
+
+
+/* =====================================================
+   DEBUGGING
+===================================================== */
+
+.debug-list {
+    display: grid;
+
+    gap: 10px;
+}
+
+
+details {
+    border: 1px solid var(--border);
+
+    border-radius: 15px;
+
+    background: var(--white);
+
+    overflow: hidden;
+
+    transition: var(--transition);
+}
+
+
+details:hover {
+    border-color: var(--pink-300);
+}
+
+
+summary {
+    padding: 18px 20px;
+
+    cursor: pointer;
+
+    font-weight: 700;
+
+    font-size: 14px;
+}
+
+
+details p {
+    padding: 0 20px 15px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+}
+
+
+.debug-tip {
+    margin: 0 20px 20px;
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    background: var(--pink-50);
+
+    color: var(--pink-600);
+
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   CRASH
+===================================================== */
+
+.crash-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 15px;
+}
+
+
+.step-card {
+    padding: 24px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 18px;
+
+    background: var(--white);
+
+    transition: var(--transition);
+}
+
+
+.step-card:hover {
+    transform: translateY(-6px);
+
+    box-shadow: var(--shadow);
+}
+
+
+.step-card > span {
+    color: var(--pink-500);
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 25px;
+
+    font-weight: 800;
+}
+
+
+.step-card h3 {
+    margin-top: 10px;
+}
+
+
+.step-card p {
+    margin-top: 7px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+
+.warning-card {
+    margin-top: 20px;
+
+    padding: 20px;
+
+    border: 1px solid #ffd3e3;
+
+    border-radius: 15px;
+
+    background: var(--pink-50);
+}
+
+
+.warning-card strong {
+    color: var(--pink-600);
+}
+
+
+.warning-card p {
+    margin-top: 5px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   TOOLS
+===================================================== */
+
+.tools-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 15px;
+}
+
+
+.tool-card {
+    padding: 25px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 17px;
+
+    background: var(--white);
+
+    transition: var(--transition);
+}
+
+
+.tool-card:hover {
+    transform: translateY(-6px);
+
+    border-color: var(--pink-300);
+
+    box-shadow: var(--shadow);
+}
+
+
+.tool-card span {
+    font-size: 27px;
+}
+
+
+.tool-card h3 {
+    margin-top: 12px;
+}
+
+
+.tool-card p {
+    margin-top: 5px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   PROFILE
+===================================================== */
+
+.profile-card {
+    display: flex;
+
+    align-items: center;
+
+    gap: 30px;
+
+    padding: 35px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 25px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--white),
+            var(--pink-50)
+        );
+
+    box-shadow: var(--shadow);
+}
+
+
+.profile-avatar {
+    flex-shrink: 0;
+
+    width: 125px;
+    height: 125px;
+
+    display: grid;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--pink-300),
+            var(--pink-600)
+        );
+
+    color: white;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 45px;
+
+    font-weight: 800;
+
+    box-shadow:
+        0 15px 35px rgba(247, 111, 169, 0.25);
+}
+
+
+.profile-info h2 {
+    margin-top: 4px;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 30px;
+}
+
+
+.profile-role {
+    color: var(--pink-600) !important;
+
+    font-weight: 700;
+}
+
+
+.profile-tags {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    margin-top: 15px;
+}
+
+
+.profile-tags span {
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    background: var(--pink-100);
+
+    color: var(--pink-600);
+
+    font-size: 10px;
+
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+footer {
+    width: min(1180px, 92%);
+
+    margin: auto;
+
+    padding: 45px 0;
+
+    border-top: 1px solid var(--border);
+
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+
+footer strong {
+    color: var(--pink-600);
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 18px;
+}
+
+
+footer p {
+    margin-top: 2px;
+}
+
+
+/* =====================================================
+   TOAST
+===================================================== */
+
+.toast {
+    position: fixed;
+
+    right: 25px;
+    bottom: 25px;
+
+    padding: 12px 18px;
+
+    border-radius: 12px;
+
+    background: #30242c;
+
+    color: white;
+
+    font-size: 12px;
+
+    transform:
+        translateY(100px);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition: var(--transition);
+
+    z-index: 5000;
+}
+
+
+.toast.show {
+    transform:
+        translateY(0);
+
+    opacity: 1;
+}
+
+
+/* =====================================================
+   MOBILE HEADER
+===================================================== */
+
+.mobile-header {
+    display: none;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
+
+    .quick-grid,
+    .language-grid {
+        grid-template-columns:
+            repeat(3, 1fr);
+    }
+
+
+    .crash-grid {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+
+    .hero {
+        gap: 35px;
+    }
+
+}
+
+
+@media (max-width: 850px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+
+        width: 270px !important;
+    }
+
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+
+    .sidebar-toggle {
+        display: none;
+    }
+
+
+    .main-content,
+    .sidebar.collapsed ~ .main-content {
+        margin-left: 0;
+    }
+
+
+    .mobile-header {
+        position: sticky;
+
+        top: 0;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        padding: 15px 20px;
+
+        background: rgba(255, 255, 255, 0.9);
+
+        backdrop-filter: blur(15px);
+
+        border-bottom: 1px solid var(--border);
+
+        z-index: 900;
+    }
+
+
+    body.dark .mobile-header {
+        background: rgba(36, 28, 35, 0.9);
+    }
+
+
+    .mobile-header button {
+        border: 0;
+
+        background: transparent;
+
+        color: var(--text);
+
+        font-size: 20px;
+
+        cursor: pointer;
+    }
+
+
+    .hero {
+        min-height: auto;
+
+        grid-template-columns: 1fr;
+
+        padding-top: 70px;
+    }
+
+
+    .hero-card {
+        max-width: 600px;
+
+        width: 100%;
+    }
+
+
+    .quick-grid,
+    .language-grid {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+
+    .concept-grid {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+
+    .section-heading {
+        flex-direction: column;
+
+        align-items: flex-start;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .section {
+        padding: 65px 0;
+    }
+
+
+    .hero h1 {
+        letter-spacing: -2px;
+    }
+
+
+    .hero-buttons {
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+
+    .button {
+        width: 100%;
+    }
+
+
+    .quick-grid,
+    .language-grid,
+    .concept-grid,
+    .tools-grid,
+    .database-grid,
+    .split-grid,
+    .uiux-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .crash-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .method-grid {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+
+    .profile-card {
+        flex-direction: column;
+
+        text-align: center;
+    }
+
+
+    .profile-tags {
+        justify-content: center;
+    }
+
+
+    footer {
+        flex-direction: column;
+    }
+
+
+    .api-flow {
+        flex-direction: column;
+    }
+
+
+    .api-flow > span {
+        transform: rotate(90deg);
+    }
+
+}
+    </style>
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+</head>
+<body>
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-logo">
+                C
+            </div>
+            <div class="brand-text">
+                <strong>Codexa</strong>
+                <span>Development Guide</span>
+            </div>
+        </div>
+        <button
+            class="sidebar-toggle"
+            id="sidebarToggle"
+            aria-label="Toggle sidebar"
+        >
+            ☰
+        </button>
+        <nav class="navigation">
+            <p class="nav-title">
+                DASAR
+            </p>
+            <a href="#home" class="nav-link active">
+                <span>⌂</span>
+                <span>Home</span>
+            </a>
+            <a href="#basic-dev" class="nav-link">
+                <span>💻</span>
+                <span>Basic Development</span>
+            </a>
+            <a href="#frontend-backend" class="nav-link">
+                <span>⚙️</span>
+                <span>Frontend & Backend</span>
+            </a>
+            <a href="#uiux" class="nav-link">
+                <span>🎨</span>
+                <span>UI / UX</span>
+            </a>
+            <p class="nav-title">
+                TEKNOLOGI
+            </p>
+            <a href="#programming" class="nav-link">
+                <span>⌨️</span>
+                <span>Programming</span>
+            </a>
+            <a href="#file-format" class="nav-link">
+                <span>📁</span>
+                <span>Format File</span>
+            </a>
+            <a href="#api" class="nav-link">
+                <span>🔌</span>
+                <span>API</span>
+            </a>
+            <a href="#database" class="nav-link">
+                <span>🗄️</span>
+                <span>Database</span>
+            </a>
+            <p class="nav-title">
+                DEBUGGING
+            </p>
+            <a href="#debugging" class="nav-link">
+                <span>🐞</span>
+                <span>Debugging</span>
+            </a>
+            <a href="#crash" class="nav-link">
+                <span>🚨</span>
+                <span>Crash & Error</span>
+            </a>
+            <a href="#tools" class="nav-link">
+                <span>🛠️</span>
+                <span>Tools</span>
+            </a>
+            <p class="nav-title">
+                TENTANG
+            </p>
+            <a href="#profile" class="nav-link">
+                <span>👤</span>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button
+                class="theme-button"
+                id="themeButton"
+            >
+                🌙
+                <span>Dark Mode</span>
+            </button>
+            <div class="sidebar-mini">
+                <span>©</span>
+                <span>Codexa</span>
+            </div>
+        </div>
+    </aside>
+    <!-- ================= MAIN ================= -->
+    <main class="main-content">
+        <!-- MOBILE HEADER -->
+        <header class="mobile-header">
+            <button id="mobileMenu">
+                ☰
+            </button>
+            <strong>
+                Devora
+            </strong>
+            <button id="mobileTheme">
+                🌙
+            </button>
+        </header>
+        <!-- ================= HERO ================= -->
+        <section
+            class="hero section"
+            id="home"
+        >
+            <div class="hero-content">
+                <span class="eyebrow">
+                    🚀 DEVELOPMENT LEARNING HUB
+                </span>
+
+                <h1>
+                    Learn.
+                    <span>Build.</span>
+                    Debug.
+                </h1>
+
+                <p>
+                    Panduan interaktif untuk memahami dunia development
+                    mulai dari basic programming, UI/UX, frontend,
+                    backend, API, database, debugging, hingga deployment.
+                </p>
+                <div class="hero-buttons">
+                    <a
+                        href="#basic-dev"
+                        class="button primary"
+                    >
+                        Mulai Belajar →
+                    </a>
+                    <a
+                        href="#programming"
+                        class="button secondary"
+                    >
+                        Explore Languages
+                    </a>
+                </div>
+            </div>
+            <div class="hero-card">
+                <div class="terminal-top">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="terminal-content">
+                    <p>
+                        <span class="pink">
+                            $
+                        </span>
+                        initialize-dev
+                    </p>
+
+                    <p class="terminal-output">
+                        Loading knowledge...
+                    </p>
+                    <p>
+                        <span class="pink">
+                            ✓
+                        </span>
+                        HTML
+                    </p>
+                    <p>
+                        <span class="pink">
+                            ✓
+                        </span>
+                        CSS
+                    </p>
+                    <p>
+                        <span class="pink">
+                            ✓
+                        </span>
+                        JavaScript
+                    </p>
+                    <p>
+                        <span class="pink">
+                            ✓
+                        </span>
+                        API
+                    </p>
+                    <p>
+                        <span class="pink">
+                            ✓
+                        </span>
+                        Database
+                    </p>
+                    <p class="cursor">
+                        _
+                    </p>
+                </div>
+            </div>
+        </section>
+        <!-- ================= SEARCH ================= -->
+        <section class="search-section">
+            <div class="search-box">
+                <span>
+                    🔎
+                </span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Cari materi, bahasa, API, database..."
+                >
+                <kbd>
+                    Ctrl + K
+                </kbd>
+            </div>
+        </section>
+        <!-- ================= QUICK CARDS ================= -->
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">
+                        QUICK START
+                    </span>
+                    <h2>
+                        Mau mulai dari mana?
+                    </h2>
+                </div>
+                <p>
+                    Pilih topik yang ingin kamu pelajari.
+                </p>
+            </div>
+            <div class="quick-grid">
+                <a
+                    href="#basic-dev"
+                    class="quick-card"
+                >
+                    <span class="quick-icon">
+                        💻
+                    </span>
+                    <h3>
+                        Basic Dev
+                    </h3>
+                    <p>
+                        Konsep dasar software development.
+                    </p>
+                </a>
+
+                <a
+                    href="#uiux"
+                    class="quick-card"
+                >
+                    <span class="quick-icon">
+                        🎨
+                    </span>
+                    <h3>
+                        UI / UX
+                    </h3>
+                    <p>
+                        Membuat interface yang nyaman digunakan.
+                    </p>
+                </a>
+
+                <a
+                    href="#api"
+                    class="quick-card"
+                >
+                    <span class="quick-icon">
+                        🔌
+                    </span>
+
+                    <h3>
+                        API
+                    </h3>
+
+                    <p>
+                        Cara aplikasi berkomunikasi.
+                    </p>
+                </a>
+
+
+                <a
+                    href="#database"
+                    class="quick-card"
+                >
+                    <span class="quick-icon">
+                        🗄️
+                    </span>
+
+                    <h3>
+                        Database
+                    </h3>
+
+                    <p>
+                        Menyimpan dan mengelola data.
+                    </p>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= BASIC DEV ================= -->
+
+        <section
+            class="section"
+            id="basic-dev"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        01 — FUNDAMENTAL
+                    </span>
+
+                    <h2>
+                        Basic Development
+                    </h2>
+
+                </div>
+
+                <p>
+                    Fondasi sebelum masuk ke teknologi yang lebih kompleks.
+                </p>
+
+            </div>
+
+
+            <div class="content-card">
+
+                <h3>
+                    Apa itu Development?
+                </h3>
+
+                <p>
+                    Software development adalah proses membuat,
+                    mengembangkan, menguji, memperbaiki, dan memelihara
+                    sebuah perangkat lunak.
+                </p>
+
+                <p>
+                    Developer tidak hanya menulis kode. Mereka juga perlu
+                    memahami masalah yang ingin diselesaikan, merancang
+                    solusi, menguji aplikasi, mengatasi error, serta
+                    memastikan software dapat digunakan dengan baik.
+                </p>
+
+                <div class="concept-grid">
+
+                    <div class="concept">
+                        <strong>01</strong>
+                        <h4>Planning</h4>
+                        <p>
+                            Menentukan tujuan dan kebutuhan aplikasi.
+                        </p>
+                    </div>
+
+                    <div class="concept">
+                        <strong>02</strong>
+                        <h4>Design</h4>
+                        <p>
+                            Merancang tampilan dan struktur sistem.
+                        </p>
+                    </div>
+
+                    <div class="concept">
+                        <strong>03</strong>
+                        <h4>Development</h4>
+                        <p>
+                            Mengimplementasikan rancangan menjadi kode.
+                        </p>
+                    </div>
+
+                    <div class="concept">
+                        <strong>04</strong>
+                        <h4>Testing</h4>
+                        <p>
+                            Memastikan fitur bekerja sesuai kebutuhan.
+                        </p>
+                    </div>
+
+                    <div class="concept">
+                        <strong>05</strong>
+                        <h4>Deployment</h4>
+                        <p>
+                            Menggunakan aplikasi pada lingkungan nyata.
+                        </p>
+                    </div>
+
+                    <div class="concept">
+                        <strong>06</strong>
+                        <h4>Maintenance</h4>
+                        <p>
+                            Memperbaiki dan mengembangkan aplikasi.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= FRONTEND BACKEND ================= -->
+
+        <section
+            class="section"
+            id="frontend-backend"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        02 — ARCHITECTURE
+                    </span>
+
+                    <h2>
+                        Frontend & Backend
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="split-grid">
+
+                <article class="large-card frontend">
+
+                    <span class="card-number">
+                        FRONTEND
+                    </span>
+
+                    <h3>
+                        Apa yang dilihat user
+                    </h3>
+
+                    <p>
+                        Frontend adalah bagian aplikasi yang berinteraksi
+                        langsung dengan pengguna.
+                    </p>
+
+                    <ul>
+                        <li>HTML — struktur halaman</li>
+                        <li>CSS — visual dan layout</li>
+                        <li>JavaScript — interaksi</li>
+                        <li>React / Vue / Angular — framework</li>
+                    </ul>
+
+                </article>
+
+                <article class="large-card backend">
+
+                    <span class="card-number">
+                        BACKEND
+                    </span>
+
+                    <h3>
+                        Mesin di balik aplikasi
+                    </h3>
+
+                    <p>
+                        Backend menangani proses yang terjadi di server,
+                        termasuk autentikasi, business logic, dan database.
+                    </p>
+
+                    <ul>
+                        <li>Server</li>
+                        <li>API</li>
+                        <li>Database</li>
+                        <li>Authentication</li>
+                    </ul>
+
+                </article>
+
+            </div>
+
+
+            <div class="flow-card">
+
+                <div>
+                    👤
+                    <strong>User</strong>
+                </div>
+
+                <span>→</span>
+
+                <div>
+                    🌐
+                    <strong>Frontend</strong>
+                </div>
+
+                <span>→</span>
+
+                <div>
+                    🔌
+                    <strong>API</strong>
+                </div>
+
+                <span>→</span>
+
+                <div>
+                    ⚙️
+                    <strong>Backend</strong>
+                </div>
+
+                <span>→</span>
+
+                <div>
+                    🗄️
+                    <strong>Database</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= UI UX ================= -->
+
+        <section
+            class="section"
+            id="uiux"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        03 — DESIGN
+                    </span>
+
+                    <h2>
+                        UI / UX
+                    </h2>
+
+                </div>
+
+                <p>
+                    Tampilan bagus saja belum cukup.
+                </p>
+
+            </div>
+
+
+            <div class="content-card">
+
+                <div class="uiux-grid">
+
+                    <div>
+
+                        <span class="big-icon">
+                            🎨
+                        </span>
+
+                        <h3>
+                            UI — User Interface
+                        </h3>
+
+                        <p>
+                            UI berfokus pada bagaimana sebuah interface
+                            terlihat dan bagaimana elemen visual disusun.
+                        </p>
+
+                        <ul class="check-list">
+                            <li>Typography</li>
+                            <li>Color</li>
+                            <li>Spacing</li>
+                            <li>Layout</li>
+                            <li>Button</li>
+                            <li>Icon</li>
+                        </ul>
+
+                    </div>
+
+
+                    <div>
+
+                        <span class="big-icon">
+                            🧠
+                        </span>
+
+                        <h3>
+                            UX — User Experience
+                        </h3>
+
+                        <p>
+                            UX berfokus pada pengalaman pengguna ketika
+                            menggunakan sebuah produk.
+                        </p>
+
+                        <ul class="check-list">
+                            <li>Research</li>
+                            <li>User Flow</li>
+                            <li>Accessibility</li>
+                            <li>Usability</li>
+                            <li>Testing</li>
+                            <li>Feedback</li>
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PROGRAMMING ================= -->
+
+        <section
+            class="section"
+            id="programming"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        04 — LANGUAGES
+                    </span>
+
+                    <h2>
+                        Bahasa Pemrograman
+                    </h2>
+
+                </div>
+
+                <p>
+                    Setiap bahasa memiliki tujuan dan karakteristik berbeda.
+                </p>
+
+            </div>
+
+
+            <div class="language-grid">
+
+                <article class="language-card">
+                    <span>JS</span>
+                    <h3>JavaScript</h3>
+                    <p>
+                        Web development, frontend, backend,
+                        aplikasi, dan banyak lagi.
+                    </p>
+                    <small>Dynamic • Multi-purpose</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>TS</span>
+                    <h3>TypeScript</h3>
+                    <p>
+                        Superset JavaScript dengan static typing.
+                    </p>
+                    <small>Typed • Web</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>PY</span>
+                    <h3>Python</h3>
+                    <p>
+                        Web, automation, data science,
+                        AI, dan scripting.
+                    </p>
+                    <small>Simple • Versatile</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>JA</span>
+                    <h3>Java</h3>
+                    <p>
+                        Enterprise software, Android,
+                        dan aplikasi skala besar.
+                    </p>
+                    <small>OOP • Enterprise</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>CPP</span>
+                    <h3>C++</h3>
+                    <p>
+                        Game engine, system programming,
+                        dan aplikasi performa tinggi.
+                    </p>
+                    <small>Fast • Powerful</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>C</span>
+                    <h3>C</h3>
+                    <p>
+                        Sistem operasi, embedded,
+                        dan low-level programming.
+                    </p>
+                    <small>Low-level • Fast</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>CS</span>
+                    <h3>C#</h3>
+                    <p>
+                        .NET, desktop application,
+                        backend, dan game development.
+                    </p>
+                    <small>.NET • Unity</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>PHP</span>
+                    <h3>PHP</h3>
+                    <p>
+                        Server-side web development
+                        dan web applications.
+                    </p>
+                    <small>Backend • Web</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>RB</span>
+                    <h3>Ruby</h3>
+                    <p>
+                        Web development dan scripting.
+                    </p>
+                    <small>Dynamic • Web</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>GO</span>
+                    <h3>Go</h3>
+                    <p>
+                        Backend, cloud services,
+                        dan distributed systems.
+                    </p>
+                    <small>Fast • Concurrent</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>RS</span>
+                    <h3>Rust</h3>
+                    <p>
+                        System programming dengan
+                        fokus pada memory safety.
+                    </p>
+                    <small>Safe • Fast</small>
+                </article>
+
+
+                <article class="language-card">
+                    <span>SW</span>
+                    <h3>Swift</h3>
+                    <p>
+                        Pengembangan aplikasi Apple.
+                    </p>
+                    <small>Apple • Native</small>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= FILE FORMAT ================= -->
+
+        <section
+            class="section"
+            id="file-format"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        05 — FILE
+                    </span>
+
+                    <h2>
+                        Format File
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Format</th>
+                            <th>Fungsi</th>
+                            <th>Contoh</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>.html</td>
+                            <td>Struktur halaman web</td>
+                            <td>index.html</td>
+                        </tr>
+
+                        <tr>
+                            <td>.css</td>
+                            <td>Styling website</td>
+                            <td>style.css</td>
+                        </tr>
+
+                        <tr>
+                            <td>.js</td>
+                            <td>JavaScript</td>
+                            <td>script.js</td>
+                        </tr>
+
+                        <tr>
+                            <td>.ts</td>
+                            <td>TypeScript</td>
+                            <td>app.ts</td>
+                        </tr>
+
+                        <tr>
+                            <td>.json</td>
+                            <td>Data terstruktur</td>
+                            <td>package.json</td>
+                        </tr>
+
+                        <tr>
+                            <td>.sql</td>
+                            <td>Database query</td>
+                            <td>database.sql</td>
+                        </tr>
+
+                        <tr>
+                            <td>.md</td>
+                            <td>Dokumentasi</td>
+                            <td>README.md</td>
+                        </tr>
+
+                        <tr>
+                            <td>.env</td>
+                            <td>Environment variables</td>
+                            <td>.env</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= API ================= -->
+
+        <section
+            class="section"
+            id="api"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        06 — COMMUNICATION
+                    </span>
+
+                    <h2>
+                        Apa itu API?
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="content-card">
+
+                <p>
+                    API atau Application Programming Interface adalah
+                    mekanisme yang memungkinkan satu software berkomunikasi
+                    dengan software lainnya menggunakan aturan tertentu.
+                </p>
+
+
+                <div class="api-flow">
+
+                    <div class="api-box">
+                        🌐
+                        <strong>Client</strong>
+                    </div>
+
+                    <span>→ Request →</span>
+
+                    <div class="api-box">
+                        🔌
+                        <strong>API</strong>
+                    </div>
+
+                    <span>→ Request →</span>
+
+                    <div class="api-box">
+                        ⚙️
+                        <strong>Server</strong>
+                    </div>
+
+                    <span>→ Response →</span>
+
+                    <div class="api-box">
+                        📱
+                        <strong>Client</strong>
+                    </div>
+
+                </div>
+                <h3>
+                    Contoh HTTP Method
+                </h3>
+                <div class="method-grid">
+
+                    <div>
+                        <strong>GET</strong>
+                        <span>Mengambil data</span>
+                    </div>
+
+                    <div>
+                        <strong>POST</strong>
+                        <span>Mengirim data</span>
+                    </div>
+
+                    <div>
+                        <strong>PUT</strong>
+                        <span>Memperbarui data</span>
+                    </div>
+
+                    <div>
+                        <strong>DELETE</strong>
+                        <span>Menghapus data</span>
+                    </div>
+
+                </div>
+
+
+                <div class="code-block">
+
+                    <div class="code-header">
+                        <span>JavaScript</span>
+
+                        <button
+                            class="copy-button"
+                            data-code="apiCode"
+                        >
+                            Copy
+                        </button>
+                    </div>
+
+                    <pre id="apiCode"><code>fetch("https://example.com/api/users")
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+    })
+    .catch(error => {
+        console.error(error);
+    });</code></pre>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= DATABASE ================= -->
+
+        <section
+            class="section"
+            id="database"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        07 — DATA
+                    </span>
+
+                    <h2>
+                        Database
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="database-grid">
+
+                <article class="content-card">
+
+                    <span class="big-icon">
+                        🗃️
+                    </span>
+
+                    <h3>
+                        Relational Database
+                    </h3>
+
+                    <p>
+                        Data disimpan dalam tabel yang memiliki
+                        hubungan satu sama lain.
+                    </p>
+
+                    <strong>
+                        Contoh:
+                    </strong>
+
+                    <p>
+                        MySQL, PostgreSQL, MariaDB, SQL Server
+                    </p>
+
+                </article>
+
+
+                <article class="content-card">
+
+                    <span class="big-icon">
+                        ⚡
+                    </span>
+
+                    <h3>
+                        NoSQL Database
+                    </h3>
+
+                    <p>
+                        Tidak menggunakan struktur tabel relasional
+                        secara tradisional.
+                    </p>
+
+                    <strong>
+                        Contoh:
+                    </strong>
+
+                    <p>
+                        MongoDB, Redis, Firebase
+                    </p>
+
+                </article>
+
+            </div>
+
+
+            <div class="database-flow">
+
+                <span>Application</span>
+                <b>→</b>
+                <span>Query</span>
+                <b>→</b>
+                <span>Database</span>
+                <b>→</b>
+                <span>Data</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= DEBUGGING ================= -->
+
+        <section
+            class="section"
+            id="debugging"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        08 — DEBUGGING
+                    </span>
+
+                    <h2>
+                        Cara Mengatasi Error
+                    </h2>
+
+                </div>
+
+                <p>
+                    Error bukan akhir dunia. Error adalah petunjuk.
+                </p>
+
+            </div>
+
+
+            <div class="debug-list">
+
+                <details open>
+                    <summary>
+                        🔴 Syntax Error
+                    </summary>
+
+                    <p>
+                        Terjadi ketika struktur kode tidak mengikuti
+                        aturan bahasa pemrograman.
+                    </p>
+
+                    <div class="debug-tip">
+                        💡 Periksa tanda kurung, titik koma,
+                        quote, typo, dan struktur kode.
+                    </div>
+
+                </details>
+
+
+                <details>
+                    <summary>
+                        🟠 Runtime Error
+                    </summary>
+
+                    <p>
+                        Program berhasil dijalankan tetapi mengalami
+                        masalah ketika sedang berjalan.
+                    </p>
+
+                    <div class="debug-tip">
+                        💡 Gunakan debugger, console log,
+                        dan periksa nilai variabel.
+                    </div>
+
+                </details>
+
+
+                <details>
+                    <summary>
+                        🟡 Logic Error
+                    </summary>
+
+                    <p>
+                        Program berjalan tetapi hasilnya salah
+                        karena logika program tidak sesuai.
+                    </p>
+
+                    <div class="debug-tip">
+                        💡 Periksa algoritma dan gunakan
+                        test case sederhana.
+                    </div>
+
+                </details>
+
+
+                <details>
+                    <summary>
+                        🔵 Network Error
+                    </summary>
+
+                    <p>
+                        Terjadi ketika aplikasi gagal berkomunikasi
+                        dengan server atau internet.
+                    </p>
+
+                    <div class="debug-tip">
+                        💡 Periksa endpoint, internet,
+                        HTTP status, CORS, dan server.
+                    </div>
+
+                </details>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= CRASH ================= -->
+
+        <section
+            class="section"
+            id="crash"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        09 — TROUBLESHOOTING
+                    </span>
+
+                    <h2>
+                        Mengatasi Crash
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="crash-grid">
+
+                <div class="step-card">
+
+                    <span>
+                        01
+                    </span>
+
+                    <h3>
+                        Baca Error
+                    </h3>
+
+                    <p>
+                        Jangan langsung menutup error.
+                        Pesan error biasanya memberikan petunjuk.
+                    </p>
+
+                </div>
+
+
+                <div class="step-card">
+
+                    <span>
+                        02
+                    </span>
+
+                    <h3>
+                        Reproduce
+                    </h3>
+
+                    <p>
+                        Cari tahu langkah yang menyebabkan
+                        crash terjadi.
+                    </p>
+
+                </div>
+
+
+                <div class="step-card">
+
+                    <span>
+                        03
+                    </span>
+
+                    <h3>
+                        Isolate
+                    </h3>
+
+                    <p>
+                        Pisahkan bagian kode yang kemungkinan
+                        menjadi sumber masalah.
+                    </p>
+
+                </div>
+
+
+                <div class="step-card">
+
+                    <span>
+                        04
+                    </span>
+
+                    <h3>
+                        Fix & Test
+                    </h3>
+
+                    <p>
+                        Perbaiki masalah kemudian jalankan
+                        kembali test untuk memastikan.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="warning-card">
+
+                <strong>
+                    ⚠️ Jangan asal menghapus kode!
+                </strong>
+
+                <p>
+                    Mematikan error tanpa memahami penyebabnya
+                    dapat membuat bug berpindah ke bagian lain.
+                </p>
+            </div>
+        </section>
+        <!-- ================= TOOLS ================= -->
+        <section
+            class="section"
+            id="tools"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        10 — TOOLKIT
+                    </span>
+
+                    <h2>
+                        Developer Tools
+                    </h2>
+                </div>
+            </div>
+            <div class="tools-grid">
+
+                <div class="tool-card">
+                    <span>🧑‍💻</span>
+                    <h3>VS Code</h3>
+                    <p>Code editor untuk berbagai bahasa.</p>
+                </div>
+
+                <div class="tool-card">
+                    <span>🌱</span>
+                    <h3>Git</h3>
+                    <p>Version control system.</p>
+                </div>
+
+                <div class="tool-card">
+                    <span>📦</span>
+                    <h3>npm</h3>
+                    <p>Package manager untuk JavaScript.</p>
+                </div>
+
+                <div class="tool-card">
+                    <span>🐳</span>
+                    <h3>Docker</h3>
+                    <p>Containerization platform.</p>
+                </div>
+
+                <div class="tool-card">
+                    <span>🔍</span>
+                    <h3>DevTools</h3>
+                    <p>Inspect dan debugging website.</p>
+                </div>
+
+                <div class="tool-card">
+                    <span>🚀</span>
+                    <h3>GitHub</h3>
+                    <p>Hosting dan kolaborasi kode.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PROFILE ================= -->
+
+        <section
+            class="section"
+            id="profile"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        ABOUT
+                    </span>
+
+                    <h2>
+                        Profile Pembuat
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="profile-card">
+
+                <div class="profile-avatar">
+                    R
+                </div>
+
+                <div class="profile-info">
+
+                    <span class="section-label">
+                        CREATOR
+                    </span>
+
+                    <h2>
+                        Rha
+                    </h2>
+
+                    <p class="profile-role">
+                        Student • Software Development
+                    </p>
+
+                    <p>
+                        Website ini dibuat sebagai media pembelajaran
+                        untuk memahami dasar-dasar dunia development,
+                        mulai dari bagaimana website bekerja sampai
+                        bagaimana developer mencari dan menyelesaikan
+                        masalah dalam sebuah program.
+                    </p>
+
+                    <div class="profile-tags">
+
+                        <span>HTML</span>
+                        <span>CSS</span>
+                        <span>JavaScript</span>
+                        <span>UI / UX</span>
+                        <span>Development</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+        <!-- ================= FOOTER ================= -->
+
+        <footer>
+            <div>
+                <strong>
+                    Codexa
+                </strong>
+                <p>
+                    Learn. Build. Debug.
+                </p>
+            </div>
+            <span>
+                Made with 💗 and code.
+            </span>
+        </footer>
+    </main>
+    <!-- ================= TOAST ================= -->
+    <div
+        class="toast"
+        id="toast"
+    >
+        ✓ Copied!
+    </div>
+
+    <script>
+        /* =====================================================
+    — JAVASCRIPT
+===================================================== */
+
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const sidebar = document.getElementById("sidebar");
+
+const sidebarToggle =
+    document.getElementById("sidebarToggle");
+
+const mobileMenu =
+    document.getElementById("mobileMenu");
+
+const mobileTheme =
+    document.getElementById("mobileTheme");
+
+const themeButton =
+    document.getElementById("themeButton");
+
+const navLinks =
+    document.querySelectorAll(".nav-link");
+
+const sections =
+    document.querySelectorAll("section[id]");
+
+const searchInput =
+    document.getElementById("searchInput");
+
+const toast =
+    document.getElementById("toast");
+
+
+/* =====================================================
+   SIDEBAR DESKTOP
+===================================================== */
+
+sidebarToggle.addEventListener("click", () => {
+
+    sidebar.classList.toggle("collapsed");
+
+});
+
+
+/* =====================================================
+   MOBILE SIDEBAR
+===================================================== */
+
+mobileMenu.addEventListener("click", () => {
+
+    sidebar.classList.toggle("mobile-open");
+
+});
+
+
+navLinks.forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        sidebar.classList.remove("mobile-open");
+
+    });
+
+});
+
+
+/* =====================================================
+   DARK MODE
+===================================================== */
+
+function setTheme(isDark) {
+
+    document.body.classList.toggle(
+        "dark",
+        isDark
+    );
+
+
+    const icon =
+        isDark
+            ? "☀️"
+            : "🌙";
+
+
+    themeButton.innerHTML =
+        `${icon}<span>${isDark ? "Light Mode" : "Dark Mode"}</span>`;
+
+
+    mobileTheme.textContent =
+        icon;
+
+
+    localStorage.setItem(
+        "devora-theme",
+        isDark
+            ? "dark"
+            : "light"
+    );
+
+}
+
+
+/* Load saved theme */
+
+const savedTheme =
+    localStorage.getItem("devora-theme");
+
+
+setTheme(
+    savedTheme === "dark"
+);
+
+
+/* Desktop theme */
+
+themeButton.addEventListener("click", () => {
+
+    const isDark =
+        !document.body.classList.contains("dark");
+
+    setTheme(isDark);
+
+});
+
+
+/* Mobile theme */
+
+mobileTheme.addEventListener("click", () => {
+
+    const isDark =
+        !document.body.classList.contains("dark");
+
+    setTheme(isDark);
+
+});
+
+
+/* =====================================================
+   ACTIVE NAVIGATION
+===================================================== */
+
+const observer =
+    new IntersectionObserver(
+        entries => {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    const id =
+                        entry.target.getAttribute("id");
+
+
+                    navLinks.forEach(link => {
+
+                        link.classList.remove("active");
+
+                    });
+
+
+                    const activeLink =
+                        document.querySelector(
+                            `.nav-link[href="#${id}"]`
+                        );
+
+
+                    if (activeLink) {
+
+                        activeLink.classList.add(
+                            "active"
+                        );
+
+                    }
+
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.25
+        }
+    );
+
+
+sections.forEach(section => {
+
+    observer.observe(section);
+
+});
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+const searchableCards =
+    document.querySelectorAll(
+        ".quick-card, .language-card, .tool-card, .content-card, details"
+    );
+
+
+searchInput.addEventListener(
+    "input",
+    () => {
+
+        const keyword =
+            searchInput.value
+                .toLowerCase()
+                .trim();
+
+
+        searchableCards.forEach(card => {
+
+            const text =
+                card.textContent
+                    .toLowerCase();
+
+
+            if (
+                keyword === "" ||
+                text.includes(keyword)
+            ) {
+
+                card.style.display = "";
+
+            } else {
+
+                card.style.display = "none";
+
+            }
+
+        });
+
+    }
+);
+
+
+/* =====================================================
+   CTRL + K SEARCH
+===================================================== */
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            (event.ctrlKey || event.metaKey) &&
+            event.key.toLowerCase() === "k"
+        ) {
+
+            event.preventDefault();
+
+            searchInput.focus();
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   COPY CODE
+===================================================== */
+
+const copyButtons =
+    document.querySelectorAll(
+        ".copy-button"
+    );
+
+
+copyButtons.forEach(button => {
+
+    button.addEventListener(
+        "click",
+        async () => {
+
+            const codeId =
+                button.dataset.code;
+
+
+            const codeElement =
+                document.getElementById(codeId);
+
+
+            const code =
+                codeElement.innerText;
+
+
+            try {
+
+                await navigator.clipboard.writeText(
+                    code
+                );
+
+
+                showToast(
+                    "✓ Code berhasil dicopy!"
+                );
+
+
+                button.textContent =
+                    "Copied!";
+
+
+                setTimeout(() => {
+
+                    button.textContent =
+                        "Copy";
+
+                }, 1500);
+
+            } catch (error) {
+
+                showToast(
+                    "❌ Gagal menyalin code"
+                );
+
+            }
+
+        }
+    );
+
+});
+
+
+/* =====================================================
+   TOAST
+===================================================== */
+
+let toastTimeout;
+
+
+function showToast(message) {
+
+    toast.textContent =
+        message;
+
+
+    toast.classList.add(
+        "show"
+    );
+
+
+    clearTimeout(
+        toastTimeout
+    );
+
+
+    toastTimeout =
+        setTimeout(() => {
+
+            toast.classList.remove(
+                "show"
+            );
+
+        }, 2200);
+
+}
+
+
+/* =====================================================
+   SCROLL REVEAL
+===================================================== */
+
+const revealElements =
+    document.querySelectorAll(
+        ".quick-card, .language-card, .tool-card, .step-card, .large-card"
+    );
+
+
+const revealObserver =
+    new IntersectionObserver(
+        entries => {
+
+            entries.forEach(entry => {
+
+                if (
+                    entry.isIntersecting
+                ) {
+
+                    entry.target.style.opacity =
+                        "1";
+
+                    entry.target.style.transform =
+                        "translateY(0)";
+
+                    revealObserver.unobserve(
+                        entry.target
+                    );
+
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.1
+        }
+    );
+
+
+revealElements.forEach(element => {
+
+    element.style.opacity =
+        "0";
+
+    element.style.transform =
+        "translateY(20px)";
+
+    element.style.transition =
+        "opacity .5s ease, transform .5s ease";
+
+    revealObserver.observe(
+        element
+    );
+
+});
+
+
+/* =====================================================
+   BACK TO TOP
+===================================================== */
+
+const backTop =
+    document.createElement("button");
+
+
+backTop.innerHTML =
+    "↑";
+
+
+backTop.setAttribute(
+    "aria-label",
+    "Back to top"
+);
+
+
+backTop.style.cssText = `
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #f2dce7;
+    border-radius: 50%;
+    background: white;
+    color: #e95898;
+    cursor: pointer;
+    font-size: 18px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: .25s ease;
+    z-index: 4000;
+`;
+
+
+document.body.appendChild(
+    backTop
+);
+
+
+window.addEventListener(
+    "scroll",
+    () => {
+
+        if (
+            window.scrollY > 500
+        ) {
+
+            backTop.style.opacity =
+                "1";
+
+            backTop.style.pointerEvents =
+                "auto";
+
+            backTop.style.transform =
+                "translateY(0)";
+
+        } else {
+
+            backTop.style.opacity =
+                "0";
+
+            backTop.style.pointerEvents =
+                "none";
+
+            backTop.style.transform =
+                "translateY(10px)";
+
+        }
+
+    }
+);
+
+
+backTop.addEventListener(
+    "click",
+    () => {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    }
+);
+
+
+/* =====================================================
+   TERMINAL EFFECT
+===================================================== */
+
+const terminalOutput =
+    document.querySelector(
+        ".terminal-output"
+    );
+
+
+const terminalMessages = [
+    "Loading knowledge...",
+    "Preparing documentation...",
+    "Checking dependencies...",
+    "Initializing Devora...",
+    "Ready to build."
+];
+
+
+let messageIndex = 0;
+
+
+setInterval(() => {
+
+    messageIndex =
+        (messageIndex + 1) %
+        terminalMessages.length;
+
+
+    terminalOutput.textContent =
+        terminalMessages[messageIndex];
+
+}, 2200);
+
+
+/* =====================================================
+   CONSOLE MESSAGE
+===================================================== */
+
+console.log(
+    "%cDevora initialized 🚀",
+    "color:#f76fa9;font-size:18px;font-weight:bold;"
+);
+
+
+console.log(
+    "Learn. Build. Debug."
+);
+    </script>
+</body>
+</html>
